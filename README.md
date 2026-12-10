@@ -1,6 +1,6 @@
-# ChatbaseSDK
+# Chatbase iOS SDK (Swift): Embed an AI Agent in Your iOS App
 
-Swift SDK for Chatbase. Streaming chat, client-side tools with an auto tool-loop, identity verification, conversation history with cursor-based pagination, and retry.
+The ChatbaseSDK is the Swift SDK for Chatbase. It adds streaming chat, client-side tools with an auto tool-loop, identity verification, conversation history with cursor-based pagination, and retry.
 
 ## Requirements
 
@@ -173,3 +173,29 @@ client.currentConversationId   // last conversation id seen
 client.currentUserId           // server-assigned user id (anonymous or identified)
 client.newConversation()       // clear currentConversationId
 ```
+
+## Frequently asked questions
+
+### How do I add a Chatbase AI agent to my iOS app?
+
+Add the package `https://github.com/Chatbase-co/chatbase-ios-sdk.git` with Swift Package Manager, then create `ChatbaseClient(agentId: "your-agent-id")` and call `try await client.send("Hello")`.
+
+### What does the iOS SDK require?
+
+iOS 17+ or macOS 14+, and Swift 6.0+.
+
+### Does it work with SwiftUI?
+
+Yes. `ConversationState` is an `@Observable` view model that holds messages, streams deltas into a placeholder bubble, renders tool-call cards and persists the conversation id. It is the recommended integration for UIs. `ConversationListState` gives a paginated list of the user's past conversations.
+
+### Can the agent call functions in my app?
+
+Yes. Register a handler once with `client.tool(...)`. When the agent invokes the tool mid-stream, the SDK runs the handler, submits its output and continues the conversation inside the same `send(...)` call. The loop is capped at 10 steps by default.
+
+### How do I identify an end user?
+
+Sign an HS256 JWT on your backend with the agent's identity verification secret, include `user_id` (or `sub`) in the payload, and call `try await client.identify(token: jwt)`. The token is persisted in Keychain, so an identified session survives restarts.
+
+### Can I get the whole reply at once instead of streaming?
+
+Yes. `sendNonStreaming` skips the tool loop and returns the whole reply in one shot. Registered tools do not run.
